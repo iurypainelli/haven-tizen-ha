@@ -1254,16 +1254,13 @@
 
 .tile {
     flex-shrink: 0;
-    margin: 0 26px;
+    margin: 0 13px;
     text-align: center;
 }
 
-/* five or more tiles: a little smaller, so five still fit without scrolling */
-#dock.compact .tile { margin: 0 14px; }
-#dock.compact .tile.big .face { width: 300px; height: 180px; }
-
+/* ten tiles still fit the 1700 px dock without scrolling */
 .tile .label {
-    max-width: 300px;
+    max-width: 140px;
     margin-left: auto;
     margin-right: auto;
     overflow: hidden;
@@ -1302,7 +1299,7 @@
     justify-content: center;
     width: auto;
     height: auto;
-    font-size: 64px;
+    font-size: 40px;
     font-weight: 600;
     letter-spacing: 1px;
 }
@@ -1321,10 +1318,10 @@
     will-change: transform;
 }
 
-.tile.big .face { width: 320px; height: 192px; }
+.tile.big .face { width: 136px; height: 136px; border-radius: 32px; }
 .tile.small .face { width: 132px; height: 132px; border-radius: 66px; }
 
-.tile .glyph { width: 96px; height: 96px; }
+.tile .glyph { width: 62px; height: 62px; }
 .tile.small .glyph { width: 64px; height: 64px; }
 
 .tile .face img {
@@ -1334,8 +1331,8 @@
 }
 
 .tile .label {
-    margin-top: 22px;
-    font-size: 28px;
+    margin-top: 12px;
+    font-size: 19px;
     opacity: 0.6;
     text-shadow: var(--text-shadow);
     transition: opacity 0.18s ease-out, transform 0.18s ease-out;
