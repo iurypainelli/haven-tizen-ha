@@ -73,6 +73,8 @@
         } },
         // Night City: the palette of the MIT "Blade Runner" Obsidian theme by DuckTapeKiller.
         { id: 'nightcity', label: 'Night City', dark: true, vars: {
+            '--r': '0',                        // machined, straight corners
+            '--font': '"Haven Tomorrow", "SamsungOne", sans-serif',
             '--fg': '#eef4fb', '--fg-dim': 'rgba(200, 211, 226, 0.7)',
             '--card-bg': 'rgba(11, 15, 24, 0.62)', '--card-border': 'rgba(94, 220, 240, 0.18)',
             '--tile-bg': 'rgba(21, 28, 40, 0.62)', '--tile-border': 'rgba(94, 220, 240, 0.22)',
@@ -3592,7 +3594,7 @@
                 u2 = e2.UserData || {};
                 img2 = jfImage(e2, { type: 'Primary', width: 300, height: 169 }) || jfImage(e2, { type: 'Thumb', width: 300, height: 169 });
                 html += '<div class="lcard' + (d.row === rowOf.ep && d.col === i2 ? ' focused' : '') + '" style="width:300px">' +
-                    '<div class="art" style="width:300px;height:169px;border-radius:14px;overflow:hidden;' + (img2 ? 'background-image:url(' + img2 + ')' : '') + '">' +
+                    '<div class="art" style="width:300px;height:169px;border-radius: calc(14px * var(--r));overflow:hidden;' + (img2 ? 'background-image:url(' + img2 + ')' : '') + '">' +
                     (u2.Played ? '<span class="tick">&#10003;</span>' : '') +
                     (u2.PlaybackPositionTicks > 0 ? '<div class="pbar"><b style="width:' + libPct(e2) + '%"></b></div>' : '') +
                     (img2 ? '' : '<span class="noart">' + esc(libSeriesLabel(e2)) + '</span>') + '</div>' +
