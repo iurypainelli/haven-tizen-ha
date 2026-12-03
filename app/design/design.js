@@ -277,6 +277,8 @@
         for (k in t.vars) {
             if (t.vars.hasOwnProperty(k)) { stage.style.setProperty(k, t.vars[k]); appliedVars.push(k); }
         }
+        // The new theme brings its own wallpapers; swap one in now instead of waiting for the timer.
+        if ($('wallA').style.backgroundImage || $('wallB').style.backgroundImage) { nextWall(); }
     }
 
     // ------------------------------------------------------------------ clock
@@ -1515,21 +1517,39 @@
 
     var builtinWalls = [];
     each(window.HAVEN_WALLS || [], function (w) { builtinWalls.push({ src: w.src, caption: w.caption, builtin: true }); });
+    // A wallpaper file named after a theme ("comic-panels.jpg", "nightcity-neon.jpg") belongs to
+    // that theme alone; the TV hides it under any other theme. Wallpapers with no theme in the
+    // name (and the built-in pictures) show in every theme that has no set of its own.
+    var themeIds = {};
+    each(THEMES, function (t) { themeIds[t.id] = 1; });
+    function wallTheme(w) {
+        var m = /([^\/?#]+)(?:[?#]|$)/.exec(w.src);
+        m = m && /^([a-z0-9]+)-/.exec(decodeURIComponent(m[1]));
+        return (m && themeIds[m[1]]) ? m[1] : '';
+    }
     var haWalls = [];
     var brokenUntil = {};          // src -> time; images that failed to load are skipped for a while
     var wallPos = Math.floor(Math.random() * 1000);
     var wallFront = 0, wallTimer = null, haListAt = 0;
 
     function playlist() {
-        var list = [], now = Date.now(), usable = [];
+        var list = [], now = Date.now(), usable = [], mine = [], theme = themeNow().id, i, w, t;
         if (cfg.source !== 'ha') { list = list.concat(builtinWalls); }
         if (cfg.source !== 'builtin') { list = list.concat(haWalls); }
-        each(list, function (w) { if (!(brokenUntil[w.src] > now)) { usable.push(w); } });
-        return usable.length ? usable : builtinWalls;
+        for (i = 0; i < list.length; i++) {
+            w = list[i];
+            if (brokenUntil[w.src] > now) { continue; }
+            t = wallTheme(w);
+            if (t && t !== theme) { continue; }        // another theme's set
+            if (t) { mine.push(w); } else { usable.push(w); }
+        }
+        return mine.length ? mine : (usable.length ? usable : builtinWalls);
     }
 
     function prettify(file) {
-        return file.replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ').replace(/^\s+|\s+$/g, '');
+        var base = file.replace(/\.[a-z0-9]+$/i, ''), m = /^([a-z0-9]+)-/.exec(base);
+        if (m && themeIds[m[1]]) { base = base.slice(m[0].length); }   // "comic-panels" -> "panels"
+        return base.replace(/[-_]+/g, ' ').replace(/^\s+|\s+$/g, '');
     }
 
     function refreshHaWalls() {
@@ -1549,7 +1569,8 @@
             });
             var wasEmpty = !haWalls.length;
             haWalls = list;
-            if (wasEmpty && list.length && cfg.source === 'ha') { nextWall(); }
+            // The list arrives after the first picture is up: swap to a themed one now.
+            if (wasEmpty && list.length) { nextWall(); }
         }, function () { /* keep the last list; broken images fall back to built-in */ });
     }
 
