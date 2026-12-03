@@ -91,7 +91,9 @@ the home screen.
   as one large and two small, then 2 by 2, 3 by 2 and 3 by 3. Stills refresh on their own,
   OK opens the live stream through Home Assistant's HLS.
 - **Clock and wallpapers:** six built-in nature scenes plus your own photos from Home
-  Assistant, resized for the TV automatically.
+  Assistant, resized for the TV automatically. A theme can carry its own set: a picture
+  named after a theme (`nightcity-street.jpg`) only shows under that theme, and a theme
+  with a set of its own shows nothing else.
 - **Library (Jellyfin):** sign in to your Jellyfin server from Settings with Quick Connect
   or a password and a fifth page appears with your films and series: Continue watching,
   Recently added, and everything in a poster grid you can sort, filter with the All / Movies
@@ -183,7 +185,7 @@ app/                            the Tizen app (installed on the TV)
   img/                          built-in wallpapers + walls.js
 ha/                             files for Home Assistant's /config
   www/haven/design/             the live design the TV loads
-  www/haven/wallpapers/         filled by the sync script
+  www/haven/wallpapers/         filled by the sync script; also ships the two theme sets
   haven/haven_wallpapers.py     resizes your pictures and writes list.json
   packages/haven.yaml           shell_command, sync automation, sync script
   examples/haven_open_on_power_on.yaml
@@ -191,6 +193,8 @@ tools/
   serve.py                      fake Home Assistant for testing in a desktop browser
   publish_design.py             copies app/design to Home Assistant
   make_wallpapers.py            regenerates the built-in wallpapers and icon
+  make_comic_walls.py           draws the Comic Book set
+  make_nightcity_walls.py       fetches and grades the Night City set
 docs/screenshots/
 ```
 

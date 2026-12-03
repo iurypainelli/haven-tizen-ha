@@ -1,1 +1,50 @@
-[]
+[
+{
+ "file": "comic-web.jpg",
+ "caption": "Web Slinger"
+},
+{
+ "file": "comic-sky.jpg",
+ "caption": "City at Dusk"
+},
+{
+ "file": "comic-pow.jpg",
+ "caption": "POW!"
+},
+{
+ "file": "comic-paper.jpg",
+ "caption": "Ben-Day Paper"
+},
+{
+ "file": "comic-halftone.jpg",
+ "caption": "Magenta Screen"
+},
+{
+ "file": "comic-panels.jpg",
+ "caption": "Comic Panels"
+},
+{
+ "file": "nightcity-street.jpg",
+ "caption": "Neon Avenue"
+},
+{
+ "file": "nightcity-crossing.jpg",
+ "caption": "Shibuya Crossing"
+},
+{
+ "file": "nightcity-signs.jpg",
+ "caption": "Dotonbori"
+},
+{
+ "file": "nightcity-alley.jpg",
+ "caption": "Kabukicho Alley"
+},
+{
+ "file": "nightcity-stripes.jpg",
+ "caption": "Signs Stacked"
+},
+{
+ "file": "nightcity-avenue.jpg",
+ "caption": "Meiji-dori"
+}
+]
