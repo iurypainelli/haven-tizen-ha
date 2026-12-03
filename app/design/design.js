@@ -34,7 +34,9 @@
         // scenes, scripts and buttons on Controls (see RUN_DOMAINS)
         palette: '<svg class="glyph" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"><path d="M50 16 C29 16 15 31 15 50 C15 69 29 84 47 84 C54 84 57 79 55 73 C53 67 56 62 63 62 H71 C80 62 85 55 85 46 C85 28 70 16 50 16 Z"/><circle cx="33" cy="47" r="5" fill="currentColor" stroke="none"/><circle cx="44" cy="31" r="5" fill="currentColor" stroke="none"/><circle cx="62" cy="31" r="5" fill="currentColor" stroke="none"/><circle cx="72" cy="46" r="5" fill="currentColor" stroke="none"/></svg>',
         script: '<svg class="glyph" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="16" width="56" height="68" rx="9"/><path d="M36 36 H64 M36 50 H64 M36 64 H52"/></svg>',
-        press: '<svg class="glyph" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6"><circle cx="50" cy="50" r="32"/><circle cx="50" cy="50" r="15" fill="currentColor" stroke="none"/></svg>'
+        press: '<svg class="glyph" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6"><circle cx="50" cy="50" r="32"/><circle cx="50" cy="50" r="15" fill="currentColor" stroke="none"/></svg>',
+        // dock tiles that switch the TV's input (see INPUTS)
+        hdmi: '<svg class="glyph" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><rect x="28" y="22" width="56" height="38" rx="7"/><path d="M40 82 H60 M50 62 V78"/><path d="M14 41 H34 M26 33 L34 41 L26 49"/></svg>'
     };
 
     var KEY = {
@@ -2042,7 +2044,7 @@
 
     // Can Down / OK from the toolbar land on something on this page?
     function pageCanFocus(p) {
-        if (p === P_HOME) { return dockApps().length > 0 || sensorsFocusable(); }
+        if (p === P_HOME) { return dockLen() > 0 || sensorsFocusable(); }
         if (p === P_LIB) { return !!lib.loadedAt; }
         if (p === P_MUS) { return musHasFocus(); }
         return itemsOf(p).length > 0;
@@ -2053,7 +2055,7 @@
         if (!pageCanFocus(p)) { return; }
         tabFocus = null;
         if (p === P_HOME) {
-            if (sel[0] === 'dock' && !dockApps().length) { sel[0] = 'dock'; senEnter(); return; }
+            if (sel[0] === 'dock' && !dockLen()) { sel[0] = 'dock'; senEnter(); return; }
             if (String(sel[0]).indexOf('sen:') === 0 && !itemByKey(0, sel[0])) { sel[0] = 'dock'; }
         } else if (p === P_LIB) {
             sel[p] = 'lib';
@@ -2172,7 +2174,7 @@
         if (best) { sel[page] = best.key; applyFocus(); }
         else if (dx) { toEdge(dx > 0 ? 'r' : 'l'); }
         else if (dy < 0) { toTabs(); }                                  // top row: up to the toolbar
-        else if (page === P_HOME && dockApps().length) { sel[0] = 'dock'; applyFocus(); }   // sensors: down to the dock
+        else if (page === P_HOME && dockLen()) { sel[0] = 'dock'; applyFocus(); }   // sensors: down to the dock
     }
 
     // Keys while the pages are showing (no panel open). Returns false if not used.
@@ -2260,13 +2262,13 @@
     function homeSensors() { return cfg.senLoc === 'controls' ? [] : selectedOf('sensor').slice(0, MAX_SENSORS); }
     function ctlSensors() { return cfg.senLoc === 'controls' ? selectedOf('sensor').slice(0, MAX_SENSORS) : []; }
     function sensorRows() { return Math.ceil(homeSensors().length / SEN_COLS); }
-    function sensorRowsVisible() { return dockApps().length ? 3 : 5; }
+    function sensorRowsVisible() { return dockLen() ? 3 : 5; }
     function sensorsFocusable() { return !$('senBox').hidden && sensorRows() > sensorRowsVisible(); }
 
     function homeHasFocus() {
         var s = sel[0] || '';
         if (s.indexOf('sen:') === 0) { return sensorsFocusable() && !!itemByKey(0, s); }
-        if (s === 'dock') { return dockApps().length > 0; }
+        if (s === 'dock') { return dockLen() > 0; }
         return s.indexOf('edge:') === 0;
     }
 
@@ -2294,13 +2296,13 @@
         }
         senTop = Math.max(0, Math.min(maxTop, senTop));
         track.style.transform = 'translate3d(0,' + (-senTop * SEN_ROW_H) + 'px,0)';
-        var c = (dockApps().length ? 'withdock' : 'nodock') + (/stale/.test(box.className) ? ' stale' : '') +
+        var c = (dockLen() ? 'withdock' : 'nodock') + (/stale/.test(box.className) ? ' stale' : '') +
             (senTop > 0 ? ' fade-t' : '') + (senTop < maxTop ? ' fade-b' : '');
         if (box.className !== c) { box.className = c; }
         var bar = $('senBar');
-        bar.className = (maxTop > 0 && !box.hidden ? 'show ' : '') + (dockApps().length ? 'withdock' : 'nodock');
+        bar.className = (maxTop > 0 && !box.hidden ? 'show ' : '') + (dockLen() ? 'withdock' : 'nodock');
         if (maxTop > 0) {
-            var h = dockApps().length ? 340 : 732;
+            var h = dockLen() ? 340 : 732;
             bar.firstChild.style.height = Math.round(h * vis / rows) + 'px';
             bar.firstChild.style.transform = 'translate3d(0,' + Math.round(h * senTop / rows) + 'px,0)';
         }
@@ -5486,6 +5488,7 @@
     var installedApps = null;   // Tizen ApplicationInformation[] once listed
 
     function dockApps() { return cfg.dockApps || ['youtube', 'internet']; }
+    function dockLen() { return dockApps().length + INPUTS.length; }   // the input tiles always follow the apps
 
     function installedInfo(id) {
         if (!installedApps) { return null; }
@@ -5507,6 +5510,7 @@
     function renderDock() {
         each(tiles, function (t, i) { setFocused(t, page === 0 && tabFocus === null && sel[0] === 'dock' && i === focus); });
         scrollDock();
+        renderInputStates();
     }
 
     // Keeps the focused tile in view when the dock is wider than the screen.
@@ -5533,15 +5537,18 @@
             var def = appDef(entry);
             items.push({ app: entry, label: def.name, glyph: def.glyph });
         });
+        each(INPUTS, function (it, i) { items.push({ input: it[0], label: it[1], port: it[2], gap: i === 0 }); });
         var sig = cfg.icons + '|';
-        each(items, function (d) { sig += (d.app || d.action || d.camera) + '=' + d.label + ';'; });
+        each(items, function (d) { sig += (d.app || d.action || d.camera || d.input) + '=' + d.label + ';'; });
         if (sig === dockSignature) { return; }
         dockSignature = sig;
         var html = '';
         each(items, function (d) {
-            var attr = d.app ? ' data-app="' + esc(d.app) + '"' : (d.camera ? ' data-camera="' + esc(d.camera) + '"' : ' data-action="' + d.action + '"');
-            var face = d.glyph ? GLYPHS[d.glyph] : '<span class="glyph mono">' + esc(monogram(d.label)) + '</span>';
-            html += '<div class="tile big' + (d.camera ? ' cam' : '') + '"' + attr + '>' +
+            var attr = d.app ? ' data-app="' + esc(d.app) + '"' : (d.camera ? ' data-camera="' + esc(d.camera) + '"'
+                : (d.input ? ' data-input="' + esc(d.input) + '"' : ' data-action="' + d.action + '"'));
+            var face = d.glyph ? GLYPHS[d.glyph] : d.input ? GLYPHS.hdmi + '<span class="port">' + esc(d.port) + '</span>'
+                : '<span class="glyph mono">' + esc(monogram(d.label)) + '</span>';
+            html += '<div class="tile big' + (d.camera ? ' cam' : '') + (d.input ? ' in-tile' : '') + (d.gap ? ' gap' : '') + '"' + attr + '>' +
                 '<div class="face">' + face + '</div><div class="label">' + esc(d.label) + '</div></div>';
         });
         $('dockTrack').innerHTML = html;
@@ -5791,6 +5798,7 @@
         t.className += ' pressed';
         setTimeout(function () { t.className = t.className.replace(/\s*pressed/g, ''); }, 160);
         if (t.getAttribute('data-action') === 'settings') { openSettings(); return; }
+        if (t.getAttribute('data-input')) { switchInput(t.getAttribute('data-input')); return; }
         cfg.focus = focus;
         save('focus');
         if (t.getAttribute('data-camera')) { openCamera(t.getAttribute('data-camera')); return; }
@@ -6326,6 +6334,50 @@
         }
 
         if (handled && e.preventDefault) { e.preventDefault(); }
+    }
+
+    // ------------------------------------------------------------------ Inputs
+    //
+    // The dock carries one tile per source, named after what CEC says is plugged into each port
+    // (hdmicec GetDeviceName: HDMI1 NintendoSwitch, HDMI2 Apple TV, HDMI4 PlayStation 5). HDMI3 is
+    // the soundbar on eARC, so it is not offered — nothing to watch on it.
+    //
+    // Switched by the TV's own discret keys (XF86DiscretSourceTV, XF86DiscretHDMI1..4). A web app
+    // cannot switch input itself, so the press goes two hops: Home Assistant's rest_command posts
+    // the key to the TV's root agent, which runs input_keyevent. Home Assistant's source sensor says
+    // which input is live, and that is what lights the tile — never the last one pressed.
+
+    var IN_SENSOR = 'sensor.samsung_tv_lounge_source';
+    var INPUTS = [
+        ['tv', 'TV', 'TV', 'XF86DiscretSourceTV'],
+        ['hdmi1', 'Nintendo Switch', 'HDMI1', 'XF86DiscretHDMI1'],
+        ['hdmi2', 'Apple TV', 'HDMI2', 'XF86DiscretHDMI2'],
+        ['hdmi4', 'PlayStation 5', 'HDMI4', 'XF86DiscretHDMI4']
+    ];
+
+    function inNow() {
+        var st = ha.states[IN_SENSOR];
+        return st && st.state ? String(st.state).replace(/\s+/g, '').toUpperCase() : '';
+    }
+
+    // Lit tile = the input that is on screen now (the source sensor), never the last one pressed.
+    function renderInputStates() {
+        var now = inNow();
+        each(document.querySelectorAll('#dock .tile[data-input]'), function (el) {
+            var id = el.getAttribute('data-input'), on = false;
+            each(INPUTS, function (it) { if (it[0] === id && it[2] === now) { on = true; } });
+            el.className = el.className.replace(/\s*on\b/g, '') + (on ? ' on' : '');
+        });
+    }
+
+    function switchInput(id) {
+        var hit = null;
+        each(INPUTS, function (it) { if (it[0] === id) { hit = it; } });
+        if (!hit) { return; }
+        if (!ha.connected) { toast('Home Assistant is not connected', 3000); return; }
+        toast('Switching to ' + hit[1] + '...', 2500);
+        haSend('call_service', { domain: 'rest_command', service: 'tv_input', service_data: { key: hit[3] } },
+            function (ok, r, err) { if (!ok) { toast('Could not switch to ' + hit[1] + ': ' + ((err && err.message) || 'error'), 4000); } });
     }
 
     // ------------------------------------------------------------------ lifecycle

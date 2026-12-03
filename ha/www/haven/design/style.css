@@ -2106,3 +2106,10 @@
     outline: 3px dashed var(--ok);
     outline-offset: -3px;
 }
+
+/* Input tiles in the dock: port code under the glyph, lit when that input is on screen */
+.tile.in-tile .port { position: absolute; left: 0; right: 0; bottom: 9px; font-size: 14px; letter-spacing: 1px; opacity: 0.5; }
+.tile.in-tile.gap { margin-left: 26px; }
+.tile.in-tile.on .face { border-color: rgba(127, 184, 255, 0.75); }
+.tile.in-tile.on .label { opacity: 1; color: #7fb8ff; }
+.theme-light .tile.in-tile.on .label { color: var(--wx); }
