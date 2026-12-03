@@ -12,6 +12,10 @@ app/.sign/
 # Generated on Home Assistant from your own pictures
 ha/www/haven/wallpapers/*
 !ha/www/haven/wallpapers/list.json
+!ha/www/haven/wallpapers/CREDITS.md
+# ...except the two sets that ship with the themes
+!ha/www/haven/wallpapers/comic-*.jpg
+!ha/www/haven/wallpapers/nightcity-*.jpg
 
 # Tooling
 __pycache__/
